@@ -16,11 +16,12 @@ class WordDeck extends EventEmitter {
     this.sourceWords = Array.isArray(words) ? words : [];
     this.deck = [];
     this.cycleCount = 0;
+    this.gameNumber = 1;
+    this.historyByGame = { 1: [] };
     this.refill(false);
   }
 
   refill(emitEvent = true) {
-    // Filter out blank/non-string entries in case words.js has stray items
     const cleanWords = this.sourceWords.filter(
       (item) => typeof item === "string" && item.trim().length > 0
     );
@@ -35,6 +36,14 @@ class WordDeck extends EventEmitter {
     }
   }
 
+  startNewGame() {
+    this.gameNumber += 1;
+    if (!this.historyByGame[this.gameNumber]) {
+      this.historyByGame[this.gameNumber] = [];
+    }
+    return this.gameNumber;
+  }
+
   draw() {
     if (this.sourceWords.length === 0) {
       return null;
@@ -44,7 +53,24 @@ class WordDeck extends EventEmitter {
       this.refill(true);
     }
 
-    return this.deck.pop() ?? null;
+    const word = this.deck.pop() ?? null;
+    if (word) {
+      if (!this.historyByGame[this.gameNumber]) {
+        this.historyByGame[this.gameNumber] = [];
+      }
+      this.historyByGame[this.gameNumber].push(word);
+    }
+
+    return word;
+  }
+
+  getHistory() {
+    return {
+      currentGame: this.gameNumber,
+      games: this.historyByGame,
+      remaining: this.deck.length,
+      cycleCount: this.cycleCount,
+    };
   }
 
   getRemaining() {

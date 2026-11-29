@@ -13,10 +13,19 @@ function createDrawSession(io, deck = new WordDeck()) {
   let timerRunning = false;
   let endedReason = null;
   let timerInterval = null;
+  let unlimitedInk = false;
+  let unlimitedTime = false;
 
   deck.on("deck-refilled", (payload) => {
     io.emit("deck-refilled", payload);
   });
+
+  function getProvisions() {
+    return {
+      unlimitedInk,
+      unlimitedTime,
+    };
+  }
 
   function getSnapshot() {
     return {
@@ -27,8 +36,10 @@ function createDrawSession(io, deck = new WordDeck()) {
       timeLeft,
       inkLeft: Math.round(inkLeft),
       inkMax: INK_MAX,
+      unlimitedInk,
+      unlimitedTime,
       wordsRemaining: deck.getRemaining(),
-      deckCycle: deck.cycleCount
+      deckCycle: deck.cycleCount,
     };
   }
 
@@ -45,7 +56,9 @@ function createDrawSession(io, deck = new WordDeck()) {
   }
 
   function startTimer() {
-    if (!roundActive || timeLeft <= 0 || inkLeft <= 0) return;
+    if (!roundActive || (!unlimitedTime && timeLeft <= 0) || (!unlimitedInk && inkLeft <= 0)) {
+      return;
+    }
     if (timerRunning) return;
 
     timerRunning = true;
@@ -57,13 +70,15 @@ function createDrawSession(io, deck = new WordDeck()) {
         return;
       }
 
-      timeLeft = Math.max(0, timeLeft - 1);
+      if (!unlimitedTime) {
+        timeLeft = Math.max(0, timeLeft - 1);
 
-      if (timeLeft <= 0) {
-        roundActive = false;
-        endedReason = "time";
-        stopTimer();
-        io.emit("round-ended", { reason: "time", ...getSnapshot() });
+        if (timeLeft <= 0) {
+          roundActive = false;
+          endedReason = "time";
+          stopTimer();
+          io.emit("round-ended", { reason: "time", ...getSnapshot() });
+        }
       }
 
       broadcastState();
@@ -101,6 +116,17 @@ function createDrawSession(io, deck = new WordDeck()) {
     broadcastState();
   }
 
+  function setProvisions(next = {}) {
+    if (typeof next.unlimitedInk === "boolean") {
+      unlimitedInk = next.unlimitedInk;
+    }
+    if (typeof next.unlimitedTime === "boolean") {
+      unlimitedTime = next.unlimitedTime;
+    }
+    broadcastState();
+    return getProvisions();
+  }
+
   function registerSocket(socket) {
     socket.emit("round-state", getSnapshot());
 
@@ -118,7 +144,9 @@ function createDrawSession(io, deck = new WordDeck()) {
     });
 
     socket.on("toggle-pause-timer", () => {
-      if (!roundActive || timeLeft <= 0 || inkLeft <= 0) return;
+      if (!roundActive || (!unlimitedTime && timeLeft <= 0) || (!unlimitedInk && inkLeft <= 0)) {
+        return;
+      }
       if (timerRunning) {
         stopTimer();
         broadcastState();
@@ -128,7 +156,9 @@ function createDrawSession(io, deck = new WordDeck()) {
     });
 
     socket.on("draw-stroke", (stroke) => {
-      if (!roundActive || inkLeft <= 0 || timeLeft <= 0) return;
+      if (!roundActive || (!unlimitedInk && inkLeft <= 0) || (!unlimitedTime && timeLeft <= 0)) {
+        return;
+      }
       if (!stroke || !stroke.from || !stroke.to) return;
 
       const dx = stroke.to.x - stroke.from.x;
@@ -140,6 +170,12 @@ function createDrawSession(io, deck = new WordDeck()) {
         startTimer();
       }
 
+      if (unlimitedInk) {
+        socket.broadcast.emit("draw-stroke", stroke);
+        broadcastState();
+        return;
+      }
+
       const requestedCost = dist * INK_COST_PER_UNIT;
 
       if (inkLeft >= requestedCost) {
@@ -149,12 +185,12 @@ function createDrawSession(io, deck = new WordDeck()) {
         const ratio = inkLeft / requestedCost;
         const partialTo = {
           x: stroke.from.x + dx * ratio,
-          y: stroke.from.y + dy * ratio
+          y: stroke.from.y + dy * ratio,
         };
         inkLeft = 0;
         socket.broadcast.emit("draw-stroke", {
           from: stroke.from,
-          to: partialTo
+          to: partialTo,
         });
       }
 
@@ -182,7 +218,9 @@ function createDrawSession(io, deck = new WordDeck()) {
   }
 
   return {
-    registerSocket
+    registerSocket,
+    setProvisions,
+    getProvisions,
   };
 }
 

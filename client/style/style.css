@@ -387,3 +387,143 @@ body {
   touch-action: none;
   cursor: crosshair;
 }
+
+/* Word Bank Used Words History */
+.wordbank-view {
+  padding: 24px;
+  border-radius: 18px;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(160deg, var(--bg-card), var(--bg-surface));
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.wordbank-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.wordbank-header h2 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+}
+
+.wordbank-meta {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.wordbank-history-btn {
+  border-color: var(--accent-words);
+  background: rgba(244, 63, 94, 0.16);
+}
+
+.wordbank-panel {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wordbank-game-block {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+}
+
+.wordbank-game-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 10px;
+}
+
+.wordbank-game-title span {
+  font-weight: 600;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.wordbank-pill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wordbank-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--bg-card-hover);
+  border: 1px solid var(--border-strong);
+  color: var(--text-main);
+}
+
+.wordbank-empty,
+.wordbank-empty-inline {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+/* Provisions View */
+.provisions-view {
+  padding: 24px;
+  border-radius: 18px;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(160deg, var(--bg-card), var(--bg-surface));
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.provisions-header h2 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+}
+
+.provisions-meta {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.provisions-list {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.provisions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+}
+
+.provisions-title {
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--text-main);
+}
+
+.provisions-desc {
+  margin-top: 4px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.provisions-toggle.is-on {
+  border-color: var(--accent-words);
+  background: rgba(244, 63, 94, 0.22);
+}
